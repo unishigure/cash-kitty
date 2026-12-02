@@ -17,6 +17,7 @@ import { useReceiptsRevision } from "@/hooks/useDrive";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { Category } from "@/lib/receipt/category";
 import { excludeFixedCosts, useFixedCosts } from "@/lib/receipt/fixed-costs";
+import { useMonthlyIncome } from "@/lib/receipt/income";
 import {
   filterReceipts,
   listAllReceipts,
@@ -73,6 +74,7 @@ export function StatsPage() {
   const [error, setError] = useState<Status>();
   const revision = useReceiptsRevision();
   const fixedCosts = useFixedCosts();
+  const income = useMonthlyIncome();
 
   useAsyncEffect(
     () => {
@@ -210,6 +212,7 @@ export function StatsPage() {
                 data={monthlyTotals}
                 selected={allPeriods ? undefined : month}
                 onSelect={selectBar}
+                income={income}
               />
             </StatsSection>
 

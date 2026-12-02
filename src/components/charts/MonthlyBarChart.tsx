@@ -22,15 +22,17 @@ export function MonthlyBarChart({
   data,
   selected,
   onSelect,
+  income,
 }: {
   data: { month: YearMonth; total: number }[];
   selected: YearMonth | undefined;
   onSelect: (month: YearMonth) => void;
+  income?: number;
 }) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number>();
 
-  const ticks = niceTicks(Math.max(...data.map((d) => d.total)));
+  const ticks = niceTicks(Math.max(...data.map((d) => d.total), income ?? 0));
   const yMax = ticks.at(-1) ?? 1;
   const innerWidth = Math.max(width - margin.left - margin.right, 0);
   const innerHeight = height - margin.top - margin.bottom;
@@ -125,6 +127,34 @@ export function MonthlyBarChart({
               </g>
             );
           })}
+
+          {income !== undefined && (
+            <g>
+              <line
+                x1={margin.left}
+                x2={width - margin.right}
+                y1={y(income)}
+                y2={y(income)}
+                strokeWidth={1.5}
+                strokeDasharray="6 4"
+                style={{ stroke: chartColors.reference }}
+              />
+              <text
+                x={width - margin.right}
+                y={y(income) - 6}
+                textAnchor="end"
+                fontSize={12}
+                fontWeight={600}
+                stroke="var(--color-white)"
+                strokeWidth={4}
+                paintOrder="stroke"
+                style={{ fill: chartColors.reference }}
+                className="tabular-nums"
+              >
+                収入 {formatAxisYen(income)}
+              </text>
+            </g>
+          )}
         </svg>
       )}
 
@@ -139,7 +169,7 @@ export function MonthlyBarChart({
             width: band,
             height: innerHeight,
           }}
-          aria-label={`${formatMonth(datum.month)} ${formatYen(datum.total)}`}
+          aria-label={`${formatMonth(datum.month)} ${formatYen(datum.total)}${income === undefined ? "" : `（収入 ${formatYen(income)}）`}`}
           aria-pressed={datum.month === selected}
           onPointerEnter={() => setHovered(index)}
           onPointerLeave={() => setHovered(undefined)}
@@ -159,6 +189,13 @@ export function MonthlyBarChart({
             label={formatMonth(hoveredDatum.month)}
             value={formatYen(hoveredDatum.total)}
           />
+          {income !== undefined && (
+            <TooltipRow
+              color={chartColors.reference}
+              label={income >= hoveredDatum.total ? "収入の残り" : "収入超過"}
+              value={formatYen(Math.abs(income - hoveredDatum.total))}
+            />
+          )}
         </ChartTooltip>
       )}
     </div>
