@@ -8,6 +8,7 @@ export const chartColors = {
     "var(--chart-heat-3)",
     "var(--chart-heat-4)",
   ],
+  reference: "var(--chart-reference)",
   grid: "var(--chart-grid)",
   baseline: "var(--chart-baseline)",
   textPrimary: "var(--chart-text)",
